@@ -1,0 +1,18 @@
+# dbt (mêmes conventions que le repo de correction)
+target/
+dbt_packages/
+logs/
+
+# Secrets -- ne jamais commiter
+.env
+*.json
+!schemas/*.json
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db

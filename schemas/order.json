@@ -1,0 +1,42 @@
+[
+  {
+    "name": "order_id",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "user_name",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "order_status",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "order_date",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "order_approved_date",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "pickup_date",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "delivered_date",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "estimated_time_delivery",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  }
+]

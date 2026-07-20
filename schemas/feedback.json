@@ -1,0 +1,27 @@
+[
+  {
+    "name": "feedback_id",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "order_id",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "feedback_score",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "feedback_form_sent_date",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  },
+  {
+    "name": "feedback_answer_date",
+    "type": "STRING",
+    "mode": "NULLABLE"
+  }
+]

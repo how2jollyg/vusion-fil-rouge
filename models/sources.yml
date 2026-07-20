@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: sales_database
+    schema: "{{ env_var('BQ_RAW_DATASET', 'sales_database') }}"
+    tables:
+      - name: feedback
+      - name: payment
+      - name: product
+      - name: order
+      - name: order_item
+      - name: seller
+      - name: user

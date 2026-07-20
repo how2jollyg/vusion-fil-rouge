@@ -1,0 +1,32 @@
+vusion_fil_rouge:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+
+    dev:
+      type: bigquery
+      method: oauth              # utilise `gcloud auth application-default login`
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: "{{ env_var('BQ_DATASET', 'dbt_dev') }}"
+      location: "{{ env_var('BQ_LOCATION', 'EU') }}"
+      threads: 4
+      job_execution_timeout_seconds: 300
+      job_retries: 1
+
+    # Alternative si tu n'utilises pas gcloud CLI (ex : CI/CD) : remplace
+    # `method: oauth` par un compte de service :
+    #
+    #   method: service-account
+    #   keyfile: "{{ env_var('GCP_KEYFILE_PATH') }}"
+    #
+    # et ajoute GCP_KEYFILE_PATH=/chemin/vers/ta-cle.json dans .env
+    # (ne commite JAMAIS ce fichier de clé).
+
+    prod:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: "{{ env_var('BQ_DATASET_PROD', 'dbt_prod') }}"
+      location: "{{ env_var('BQ_LOCATION', 'EU') }}"
+      threads: 8
+      job_execution_timeout_seconds: 300
+      job_retries: 1
