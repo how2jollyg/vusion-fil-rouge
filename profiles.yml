@@ -4,7 +4,7 @@ vusion_fil_rouge:
 
     dev:
       type: bigquery
-      method: oauth              # utilise `gcloud auth application-default login`
+      method: oauth              # utilise `uv run gcloud auth application-default login`
       project: "{{ env_var('GCP_PROJECT_ID') }}"
       dataset: "{{ env_var('BQ_DATASET', 'dbt_dev') }}"
       location: "{{ env_var('BQ_LOCATION', 'EU') }}"

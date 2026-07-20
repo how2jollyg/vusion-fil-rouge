@@ -22,7 +22,7 @@ check() {
 
 echo "=== 1. Outils installés ==="
 check "uv est installé"      command -v uv
-check "gcloud CLI installé"  command -v gcloud
+check "gcloud CLI installé"  uv run gcloud --version
 check "bq (BigQuery CLI) installé" command -v bq
 echo
 
@@ -38,10 +38,10 @@ fi
 echo
 
 echo "=== 3. Authentification Google Cloud ==="
-if gcloud auth application-default print-access-token >/dev/null 2>&1; then
+if uv run gcloud auth application-default print-access-token >/dev/null 2>&1; then
   echo "${PASS} Identifiants applicatifs (ADC) valides"
 else
-  echo "${FAIL} Pas d'identifiants -- lance : gcloud auth application-default login"
+  echo "${FAIL} Pas d'identifiants -- lance : uv run gcloud auth application-default login"
   ok=false
 fi
 echo
@@ -56,7 +56,7 @@ fi
 echo
 
 echo "=== 5. Connexion dbt <-> BigQuery ==="
-if uv run dbt debug --profiles-dir . 2>&1 | tee /tmp/dbt_debug_output.log | grep -q "All checks passed"; then
+if uv run --env-file .env dbt debug --profiles-dir . 2>&1 | tee /tmp/dbt_debug_output.log | grep -q "All checks passed"; then
   echo "${PASS} dbt debug : connexion BigQuery OK"
 else
   echo "${FAIL} dbt debug a échoué -- détail ci-dessous :"
