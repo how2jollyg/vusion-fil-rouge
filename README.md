@@ -14,8 +14,8 @@ Google Sheets n'y figurent pas, faute de données sources disponibles.
 
 - [Ce que contient ce repo](#ce-que-contient-ce-repo)
 - [Prérequis](#prérequis)
-- [1. Configuration Google Cloud](#1-configuration-google-cloud)
-- [2. Installation du projet](#2-installation-du-projet)
+- [1. Installation du projet](#1-installation-du-projet)
+- [2. Configuration Google Cloud](#2-configuration-google-cloud)
 - [3. Configuration (.env)](#3-configuration-env)
 - [4. Charger les données brutes](#4-charger-les-données-brutes)
 - [5. Vérifier son installation](#5-vérifier-son-installation)
@@ -41,55 +41,70 @@ Google Sheets n'y figurent pas, faute de données sources disponibles.
 |---|---|---|
 | Un compte Google Cloud (le free tier / essai gratuit suffit) | Héberger BigQuery | https://cloud.google.com/free |
 | [uv](https://docs.astral.sh/uv/getting-started/installation/) | Gérer Python et les dépendances (dbt, adaptateur BigQuery) | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| Python 3.11+ | Runtime du projet (dbt) | Installé automatiquement par `uv sync` si absent |
 | [Google Cloud CLI](https://cloud.google.com/sdk/docs/install) (`gcloud` + `bq`) | Authentification et chargement des données brutes | https://cloud.google.com/sdk/docs/install |
 
-Aucune autre dépendance à installer à la main : `uv` se charge de Python et
-de dbt.
+Aucune autre dépendance à installer à la main : `uv` se charge de Python 3.11
+et de dbt. Toutes les commandes du projet passent par `uv run` — dbt, gcloud,
+etc. (les cibles `make` le font déjà pour toi).
 
-## 1. Configuration Google Cloud
+## 1. Installation du projet
 
-**a. Créer un projet GCP** (si tu n'en as pas déjà un dédié à la formation)
+Commence par cloner le repo et synchroniser l'environnement — c'est la
+première commande à lancer :
 
 ```bash
-gcloud projects create vusion-formation-dbt --name="Vusion - Formation dbt"
-gcloud config set project vusion-formation-dbt
+git clone <url-du-repo> && cd vusion_fil_rouge   # ou dézippe l'archive
+uv sync
+```
+
+`uv sync` installe Python 3.11 si besoin, crée l'environnement virtuel et
+installe dbt. Équivalent : `make setup`.
+
+Pour lancer une commande directement (sans `make`) :
+
+```bash
+uv run dbt --version
+uv run --env-file .env dbt debug --profiles-dir .
+```
+
+## 2. Configuration Google Cloud
+
+**a. S'authentifier en local (Application Default Credentials)**
+
+C'est la méthode recommandée pour cette formation : pas de clé JSON à
+gérer, chaque participant s'authentifie avec son propre compte Google.
+Fais-le en premier, avant de créer ou configurer un projet GCP.
+
+```bash
+uv run gcloud auth login                        # connecte le CLI à ton compte Google
+uv run gcloud auth application-default login    # crée les identifiants que dbt utilisera
+```
+
+> Sur un poste partagé ou pour un usage CI/CD, remplace cette étape par un
+> compte de service (voir les instructions commentées dans `profiles.yml`).
+
+**b. Créer un projet GCP** (si tu n'en as pas déjà un dédié à la formation)
+
+```bash
+uv run gcloud projects create vusion-formation-dbt --name="Vusion - Formation dbt"
+uv run gcloud config set project vusion-formation-dbt
 ```
 
 Note l'ID exact du projet affiché — c'est lui qu'il faudra mettre dans
 `.env`.
 
-**b. Activer la facturation**
+**c. Activer la facturation**
 
 BigQuery a un usage gratuit mensuel généreux (1 To de requêtes, 10 Go de
 stockage), largement suffisant pour ce dataset (~50 Mo). Il faut malgré
 tout un compte de facturation lié au projet (voir *Billing* dans la
 console GCP) pour pouvoir activer l'API.
 
-**c. Activer l'API BigQuery**
+**d. Activer l'API BigQuery**
 
 ```bash
-gcloud services enable bigquery.googleapis.com --project=vusion-formation-dbt
-```
-
-**d. S'authentifier en local (Application Default Credentials)**
-
-C'est la méthode recommandée pour cette formation : pas de clé JSON à
-gérer, chaque participant s'authentifie avec son propre compte Google.
-
-```bash
-gcloud auth login                        # connecte le CLI à ton compte Google
-gcloud auth application-default login    # crée les identifiants que dbt utilisera
-gcloud config set project vusion-formation-dbt
-```
-
-> Sur un poste partagé ou pour un usage CI/CD, remplace cette étape par un
-> compte de service (voir les instructions commentées dans `profiles.yml`).
-
-## 2. Installation du projet
-
-```bash
-git clone <url-du-repo> && cd vusion_fil_rouge   # ou dézippe l'archive
-make setup      # équivalent : uv sync
+uv run gcloud services enable bigquery.googleapis.com --project=vusion-formation-dbt
 ```
 
 ## 3. Configuration (.env)
@@ -124,10 +139,10 @@ make check
 ```
 
 Ce script vérifie, dans l'ordre : `uv`/`gcloud`/`bq` installés, `.env`
-complété, authentification Google Cloud valide, dbt installé, connexion
-dbt ↔ BigQuery (`dbt debug`), et que les 7 tables brutes sont bien
-chargées. Chaque étape affiche ✅ ou ❌ avec l'action à faire en cas
-d'échec.
+complété, authentification Google Cloud valide, dbt installé (`uv run dbt`),
+connexion dbt ↔ BigQuery (`uv run dbt debug`), et que les 7 tables brutes
+sont bien chargées. Chaque étape affiche ✅ ou ❌ avec l'action à faire en
+cas d'échec.
 
 ## 6. Lancer le pipeline
 
@@ -224,8 +239,9 @@ agrégé) ; `int_sales_database__user` calcule un profil par utilisateur
 ## Dépannage
 
 **`dbt debug` échoue avec une erreur d'authentification**
-→ Relance `gcloud auth application-default login`, puis vérifie que
-`gcloud config get-value project` correspond bien à `GCP_PROJECT_ID`.
+→ Relance `uv run gcloud auth application-default login`, puis vérifie que
+`uv run gcloud config get-value project` correspond bien à `GCP_PROJECT_ID`.
+Tu peux aussi relancer `uv run --env-file .env dbt debug --profiles-dir .`.
 
 **`make load-raw` échoue avec `Permission denied` ou `403`**
 → Ton compte Google n'a probablement pas le rôle `BigQuery Admin` (ou au
@@ -238,6 +254,10 @@ utilisé par `make load-raw` (même variable des deux côtés).
 **`command not found: uv` / `bq` / `gcloud`**
 → Revoir la section [Prérequis](#prérequis) : ces outils s'installent
 hors du projet, une seule fois par poste.
+
+**`dbt: command not found` (hors `make`)**
+→ Lance d'abord `uv sync`, puis préfixe tes commandes avec `uv run`
+(ex. `uv run dbt run --profiles-dir .`).
 
 ## Aller plus loin
 

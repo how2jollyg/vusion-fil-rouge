@@ -3,7 +3,7 @@ export
 
 DBT := uv run dbt --profiles-dir .
 
-.PHONY: setup load-raw check run build docs clean help
+.PHONY: setup load-raw check run build docs clean gcp help
 
 help:
 	@echo "Commandes disponibles :"
@@ -14,6 +14,7 @@ help:
 	@echo "  make build       -- alias de make run (pas de seeds/tests dans ce projet)"
 	@echo "  make docs       -- génère et ouvre la documentation dbt"
 	@echo "  make clean      -- nettoie les artefacts dbt (target/, dbt_packages/)"
+	@echo "  make gcp        -- raccourci pour uv run gcloud (ex: make gcp ARGS='auth login')"
 
 setup:
 	uv sync
@@ -35,3 +36,6 @@ docs:
 
 clean:
 	$(DBT) clean
+
+gcp:
+	uv run gcloud ${ARGS}
