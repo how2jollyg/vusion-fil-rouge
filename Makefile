@@ -1,7 +1,9 @@
 -include .env
 export
 
-DBT := uv run dbt --profiles-dir .
+DBT := uv run --env-file .env dbt
+DBT_PROFILES_DIR := .
+export DBT_PROFILES_DIR
 
 .PHONY: setup load-raw check run build docs clean gcp help
 

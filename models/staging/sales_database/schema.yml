@@ -1,0 +1,107 @@
+version: 2
+
+models:
+  - name: stg_sales_database__order
+    description: "Commandes passées par les utilisateurs, une ligne par commande."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_sales_database__user')
+              field: user_id
+      - name: order_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              values:
+                - approved
+                - canceled
+                - created
+                - delivered
+                - invoiced
+                - processing
+                - shipped
+                - unavailable
+
+  - name: stg_sales_database__user
+    description: "Utilisateurs (clients), une ligne par utilisateur."
+    columns:
+      - name: user_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_sales_database__seller
+    description: "Vendeurs, une ligne par vendeur."
+    columns:
+      - name: seller_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_sales_database__product
+    description: "Produits, une ligne par produit."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_sales_database__order_item
+    description: "Lignes de commande, une ligne par produit commandé au sein d'une commande."
+    columns:
+      - name: order_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_sales_database__order')
+              field: order_id
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_sales_database__product')
+              field: product_id
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_sales_database__seller')
+              field: seller_id
+
+  - name: stg_sales_database__payment
+    description: "Paiements, une ligne par paiement associé à une commande."
+    columns:
+      - name: payment_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_sales_database__order')
+              field: order_id
+
+  - name: stg_sales_database__feedback
+    description: "Avis clients, une ligne par avis associé à une commande."
+    columns:
+      - name: feedback_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_sales_database__order')
+              field: order_id

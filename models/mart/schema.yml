@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: mrt_seller_performance
+    description: "Indicateurs de performance par vendeur, une ligne par vendeur."
+    columns:
+      - name: seller_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_sales_database__seller')
+              field: seller_id
+
+  - name: mrt_order_daily_report
+    description: "Rapport journalier des commandes par état, une ligne par (report_date, user_state)."
+    columns:
+      - name: unique_row
+        description: "Clé de substitution report_date + user_state, garantit une ligne unique par grain du rapport."
+        data_tests:
+          - unique
+          - not_null
