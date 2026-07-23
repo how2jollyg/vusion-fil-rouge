@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: int_sales_database__order
+    description: "Commandes enrichies des informations utilisateur et des agrégats de lignes de commande et d'avis, une ligne par commande."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_sales_database__user')
+              field: user_id
+
+  - name: int_sales_database__seller
+    description: "Vendeurs enrichis des agrégats de commandes, d'avis et de délais de livraison, une ligne par vendeur."
+    columns:
+      - name: seller_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_sales_database__seller')
+              field: seller_id
+
+  - name: int_sales_database__user
+    description: "Utilisateurs enrichis des agrégats de commandes et du produit favori, une ligne par utilisateur."
+    columns:
+      - name: user_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              to: ref('stg_sales_database__user')
+              field: user_id

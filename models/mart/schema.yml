@@ -11,6 +11,10 @@ models:
           - relationships:
               to: ref('stg_sales_database__seller')
               field: seller_id
+      - name: total_orders
+        description: "Nombre de commandes du vendeur, ne doit jamais être nul (0 si aucune commande)."
+        data_tests:
+          - not_null
 
   - name: mrt_order_daily_report
     description: "Rapport journalier des commandes par état, une ligne par (report_date, user_state)."
